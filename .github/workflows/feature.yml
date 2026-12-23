@@ -51,3 +51,23 @@ jobs:
           base-path-to-features: ./src
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  verify-install:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Dev Container CLI
+        run: npm install --global @devcontainers/cli@0.93.0
+      - name: Install the published Feature in fresh workspaces
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(jq -r .version src/persistent-project-home/devcontainer-feature.json)
+          FEATURE_REFERENCE="ghcr.io/${GITHUB_REPOSITORY,,}/persistent-project-home:$version" ./test/homes.py

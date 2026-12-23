@@ -13,6 +13,7 @@ import uuid
 
 FEATURE = "persistent-project-home"
 SOURCE = Path(__file__).resolve().parents[1] / "src" / FEATURE
+REFERENCE = os.environ.get("FEATURE_REFERENCE", f"./{FEATURE}")
 IMAGE = "mcr.microsoft.com/devcontainers/base:ubuntu"
 MARKER = "/home/vscode/.persistent-project-home-test"
 
@@ -24,7 +25,8 @@ def output(*args):
 def prepare(folder, compose):
     config = folder / ".devcontainer"
     config.mkdir(parents=True)
-    shutil.copytree(SOURCE, config / FEATURE)
+    if REFERENCE.startswith("./"):
+        shutil.copytree(SOURCE, config / FEATURE)
     settings = {"remoteUser": "vscode"}
     if compose:
         settings.update(dockerComposeFile="compose.yaml", service="dev",
@@ -39,7 +41,7 @@ def prepare(folder, compose):
 
 def start(folder, resources):
     result = output("devcontainer", "up", "--workspace-folder", folder,
-                    "--additional-features", json.dumps({f"./{FEATURE}": {}}),
+                    "--additional-features", json.dumps({REFERENCE: {}}),
                     "--remove-existing-container")
     container = json.loads(result)["containerId"]
     resources.callback(remove_container, container)
