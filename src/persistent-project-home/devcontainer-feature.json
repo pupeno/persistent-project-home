@@ -1,0 +1,14 @@
+{
+    "id": "persistent-project-home",
+    "version": "1.0.0",
+    "name": "Persistent Project Home",
+    "description": "Keep /home/vscode across rebuilds in a Docker volume named after the workspace folder.",
+    "documentationURL": "https://github.com/pupeno/persistent-project-home",
+    "mounts": [
+        {
+            "source": "${localWorkspaceFolderBasename}-home",
+            "target": "/home/vscode",
+            "type": "volume"
+        }
+    ]
+}
