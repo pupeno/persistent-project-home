@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+# Fail fast, fail early, fail loud.
 set -euo pipefail
 
 echo "==> Upgrading OS packages"
